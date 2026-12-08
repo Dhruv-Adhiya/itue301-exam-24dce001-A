@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const AuthContext = createContext(null);
@@ -22,17 +22,17 @@ export function AuthProvider({ children }) {
   const navigate = useNavigate();
   const [auth, setAuth] = useState(readStoredAuth);
 
-  const login = (userData, token) => {
+  const login = useCallback((userData, token) => {
     const nextAuth = { user: userData, token };
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(nextAuth));
     setAuth(nextAuth);
-  };
+  }, []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     sessionStorage.removeItem(STORAGE_KEY);
     setAuth({ user: null, token: null });
     navigate("/");
-  };
+  }, [navigate]);
 
   const role = auth.user?.role || null;
 
