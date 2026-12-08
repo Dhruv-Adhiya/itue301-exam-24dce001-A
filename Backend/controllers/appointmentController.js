@@ -1,5 +1,6 @@
 const Appointment = require("../models/Appointment");
 const Doctor = require("../models/Doctor");
+const appointmentEvents = require("../events/appointmentEvents");
 const { generateAppointmentNumber } = require("../utils/appointmentNumber");
 
 const NEXT_STATUS = {
@@ -48,6 +49,13 @@ const bookAppointment = async (req, res, next) => {
       visitType,
       fee,
       status: "booked",
+    });
+
+    appointmentEvents.emit("appointment-booked", {
+      appointmentNo: appointment.appointmentNo,
+      doctorName: doctor.name,
+      date: appointment.date,
+      timeSlot: appointment.timeSlot,
     });
 
     return res.status(201).json({
